@@ -82,19 +82,65 @@
     .cast-heading-row strong,.cast-bio strong{color:var(--ink);font-weight:600}
     .cast .cast-bio{font-size:clamp(13px,1vw,15px)}
     .watch-guide{max-width:60ch;color:#c2c5bc;font-size:15px;margin-bottom:24px}
-    .instagram-feature{max-width:calc(1321px + 2px);margin:clamp(56px,8vw,104px) auto 0;border:1px solid var(--line);background:#1a211c}
-    .instagram-art{display:block;background:#101111}
+    .instagram-feature{border-block:1px solid var(--line);background:#1a211c}
+    .instagram-media{position:relative}
+    .instagram-art{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:#101111}
     .instagram-art:focus-visible{outline-offset:-4px}
-    .instagram-art img{width:100%;height:auto}
-    .instagram-copy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px clamp(20px,4vw,56px);padding:clamp(22px,3.5vw,48px)}
-    .instagram-copy h3{color:var(--accent);font:900 clamp(36px,5vw,76px)/.95 var(--sans);letter-spacing:-.065em}
-    .instagram-copy p{grid-column:1;font-size:clamp(15px,1.45vw,19px);color:#c9cfc4;max-width:60ch;text-wrap:pretty}
-    .instagram-follow{grid-area:1/2/3/3;align-self:center;display:inline-flex;align-items:center;justify-content:space-between;gap:clamp(12px,2.2vw,36px);min-height:48px;padding:12px 16px;background:var(--accent);color:var(--ink);font-size:clamp(14px,1.3vw,18px);font-weight:700}
-    .instagram-follow:hover{background:var(--paper)}
-    @media(max-width:700px){
-      .instagram-copy{grid-template-columns:1fr}
-      .instagram-copy h3{font-size:clamp(34px,10.5vw,64px)}
-      .instagram-follow{grid-area:auto;justify-self:start;margin-top:6px}
+    .instagram-art video,.instagram-video-link{grid-area:1/1}
+    .instagram-art video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;pointer-events:none}
+    .instagram-video-link{padding:12px 16px;color:var(--paper);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+    .instagram-art.has-video .instagram-video-link{display:none}
+    .instagram-media .loop-toggle{right:12px;bottom:12px}
+    @media(max-width:700px){.instagram-media .loop-toggle{top:auto;bottom:8px;right:8px}}
+    .instagram-copy{
+      display:grid;
+      grid-template-columns:minmax(0,1.05fr) minmax(0,1.2fr) minmax(0,.8fr);
+      align-items:start;
+      gap:clamp(28px,3.5vw,56px);
+      max-width:calc(1440px + 2 * var(--gutter));
+      margin-inline:auto;
+      padding:clamp(32px,4vw,64px) var(--gutter);
+    }
+    .instagram-copy h2{
+      color:var(--accent);
+      font:900 clamp(28px,2.8vw,44px)/1.05 var(--sans);
+      letter-spacing:-.055em;
+      max-width:17ch;
+    }
+    .instagram-body{min-width:0}
+    .instagram-body p{
+      font-size:clamp(15px,1.15vw,17px);
+      line-height:1.65;
+      color:#c9cfc4;
+      text-wrap:pretty;
+    }
+    .instagram-body p+p{margin-top:16px}
+    .instagram-copy strong{color:var(--paper);font-weight:600}
+    .instagram-body .instagram-hook{font-size:clamp(17px,1.35vw,20px);line-height:1.4}
+    .instagram-follow{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      width:100%;
+      max-width:280px;
+      justify-self:end;
+      min-height:72px;
+      padding:14px 0;
+      border-top:1px solid var(--accent);
+      border-bottom:1px solid #eeede640;
+      color:var(--accent);
+    }
+    .instagram-follow-label{color:var(--paper);font:10px/1.5 var(--mono);letter-spacing:.06em}
+    .instagram-follow-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:clamp(21px,1.7vw,27px);font-weight:600;letter-spacing:-.04em}
+    .instagram-follow-row>span:first-child{white-space:nowrap}
+    .instagram-follow .arrow{font-size:24px;transition:transform .2s}
+    .instagram-follow:hover{color:var(--paper);border-bottom-color:var(--accent)}
+    .instagram-follow:hover .arrow{transform:translate(3px,-3px)}
+    @media(max-width:900px){
+      .instagram-copy{grid-template-columns:minmax(0,1fr);gap:24px}
+      .instagram-copy h2{max-width:24ch;font-size:clamp(30px,5vw,42px)}
+      .instagram-body{max-width:58ch}
+      .instagram-follow{justify-self:start;max-width:300px}
     }
     .episode-library .section-heading{font-size:clamp(32px,4vw,56px);margin-bottom:0}
     .episode-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px;align-items:start}
@@ -227,17 +273,17 @@
     .legacy-banner::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,#080d0af0,transparent 78%),linear-gradient(90deg,#080d0a66,transparent 75%)}
     .legacy-intro{position:absolute;z-index:2;inset:auto 0 0;width:min(100%,calc(1440px + 2 * var(--gutter)));margin-inline:auto;padding:clamp(24px,4vw,64px) var(--gutter);pointer-events:none}
     .legacy-intro .watch-guide{max-width:58ch;color:#eeede6;margin:18px 0 0;font-size:16px;text-shadow:0 1px 8px #0008}
-    .legacy-loop-toggle{position:absolute;z-index:3;bottom:24px;right:var(--gutter);display:inline-flex;gap:14px;align-items:center;min-height:44px;padding:10px 14px;border:1px solid #eeede680;background:#101111a6;color:var(--paper);font:11px/1.4 var(--mono);text-transform:uppercase}
-    .legacy-loop-toggle:hover{background:var(--paper);color:var(--ink)}
-    .legacy-loop-toggle[hidden]{display:none}
+    .loop-toggle{position:absolute;z-index:3;bottom:24px;right:var(--gutter);display:inline-flex;gap:14px;align-items:center;min-height:44px;padding:10px 14px;border:1px solid #eeede680;background:#101111a6;color:var(--paper);font:11px/1.4 var(--mono);text-transform:uppercase}
+    .loop-toggle:hover{background:var(--paper);color:var(--ink)}
+    .loop-toggle[hidden]{display:none}
     .legacy-content{max-width:calc(1440px + 2 * var(--gutter));padding:clamp(32px,5vw,64px) var(--gutter);margin-inline:auto}
     @media(max-width:700px){
       .legacy-intro{padding:16px}
       .legacy-intro .section-heading{font-size:clamp(24px,6.5vw,40px);line-height:1.05;max-width:calc(100% - 44px)}
       .legacy-intro .watch-guide{font-size:12px;line-height:1.45;margin:8px 0 0;max-width:58ch}
-      .legacy-loop-toggle{top:8px;right:8px;bottom:auto;min-width:44px;padding:10px;font-size:0;justify-content:center;gap:0}
-      .legacy-loop-toggle::after{content:'▷';font-size:18px;line-height:1}
-      .legacy-loop-toggle[aria-label^="Pause"]::after{content:'Ⅱ'}
+      .loop-toggle{top:8px;right:8px;bottom:auto;min-width:44px;padding:10px;font-size:0;justify-content:center;gap:0}
+      .loop-toggle::after{content:'▷';font-size:18px;line-height:1}
+      .loop-toggle[aria-label^="Pause"]::after{content:'Ⅱ'}
     }
     /* Earlier side stories share the archive's film treatment. */
     .legacy-side .legacy-banner{display:grid}
@@ -528,16 +574,26 @@
           </li>
         </ul>
       </section>
-      <section class="instagram-feature" aria-labelledby="instagram-title">
-        <div class="instagram-copy">
-          <h3 id="instagram-title">INSTAGRAM</h3>
-          <p>Bonus clips, character posts, and a few <strong>hot little secrets you won’t find here.</strong></p>
-          <a class="instagram-follow" href="https://www.instagram.com/asa.mxvdxn/" target="_blank" rel="noopener noreferrer">Follow @asa.mxvdxn <span aria-hidden="true">↗</span></a>
+    </section>
+    <section class="instagram-feature" aria-labelledby="instagram-title">
+      <div class="instagram-copy">
+        <h2 id="instagram-title">ARE YOU FOLLOWING US ON INSTAGRAM?</h2>
+        <div class="instagram-body">
+          <p class="instagram-hook">Because <strong>the series doesn’t show you everything.</strong></p>
+          <p>Off duty, <strong>dressed to distract</strong>. Flash-lit skin, daring cuts, and the restless heat of the city. Street culture meets bold editorials, with a camera that stays close and looks that linger. <strong>The agents know they’ve caught your eye.</strong></p>
         </div>
-        <a class="instagram-art" href="https://www.instagram.com/asa.mxvdxn/" target="_blank" rel="noopener noreferrer" aria-label="Open After School Agents on Instagram">
-          <img src="https://github.com/mxvdxn/mxvdxn.github.io/blob/main/image_files/ASA_IG.png?raw=true" alt="" width="1321" height="922" loading="lazy" decoding="async">
+        <a class="instagram-follow" href="https://www.instagram.com/asa.mxvdxn/" target="_blank" rel="noopener noreferrer" aria-label="Follow @asa.mxvdxn on Instagram">
+          <span class="instagram-follow-label">FOLLOW ON INSTAGRAM</span>
+          <span class="instagram-follow-row"><span>@asa.mxvdxn</span><span class="arrow" aria-hidden="true">↗</span></span>
         </a>
-      </section>
+      </div>
+      <div class="instagram-media">
+        <a class="instagram-art" href="https://www.instagram.com/asa.mxvdxn/" target="_blank" rel="noopener noreferrer" aria-label="Open After School Agents on Instagram">
+          <video id="instagram-video" data-loop-asset="instagramVideo" data-loop-label="Instagram" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+          <span class="instagram-video-link">Open on Instagram <span aria-hidden="true">↗</span></span>
+        </a>
+        <button class="loop-toggle" type="button" aria-label="Play Instagram background video" hidden>Play loop <span aria-hidden="true">▷</span></button>
+      </div>
     </section>
     <section class="section development" id="development" aria-labelledby="development-title">
       <div class="development-layout">
@@ -561,7 +617,7 @@
           <h2 class="section-heading" id="legacy-title">Legacy Projects</h2>
           <p class="watch-guide"><strong>After School Agents</strong> began with <strong>Sari &amp; Ploy</strong>. Explore the original series across three seasons, then visit <strong>Extra Files</strong> for the introduction, early experiments, and character showcases.</p>
         </div>
-        <button class="legacy-loop-toggle" id="legacy-loop-toggle" type="button" aria-label="Play legacy background video">Play loop <span aria-hidden="true">▷</span></button>
+        <button class="loop-toggle" id="legacy-loop-toggle" type="button" aria-label="Play legacy background video">Play loop <span aria-hidden="true">▷</span></button>
       </div>
       <div class="legacy-content">
         <div class="legacy-groups">
@@ -955,7 +1011,7 @@
           <h2 class="section-heading" id="larasati-title">Larasati</h2>
           <p class="watch-guide">Before Sari &amp; Ploy, Laras was one of <strong>G.S.I.’s original agents</strong>—and later their mentor. These mini side stories follow her time working in secret, after she <strong>faked her death</strong> and left the duo believing she was gone.</p>
         </div>
-        <button class="legacy-loop-toggle" type="button" aria-label="Play LARASATI background video">Play loop <span aria-hidden="true">▷</span></button>
+        <button class="loop-toggle" type="button" aria-label="Play LARASATI background video">Play loop <span aria-hidden="true">▷</span></button>
       </div>
       <div class="legacy-content">
         <div class="legacy-library-heading"><h3>The films</h3><span class="mono">7 films</span></div>
@@ -1040,7 +1096,7 @@
           <h2 class="section-heading" id="from-world-sari-ploy-title">EN:CORE</h2>
           <p class="watch-guide">An early <strong>spin-off project</strong> following Sekar, Busaba, Arumi, Fai, Wulan, and Jane during their years with <strong>Tiger-9</strong>. Their stories later came together in <strong>After School Agents</strong>, with all six joining <strong>G.S.I.</strong></p>
         </div>
-        <button class="legacy-loop-toggle" type="button" aria-label="Play EN:CORE background video">Play loop <span aria-hidden="true">▷</span></button>
+        <button class="loop-toggle" type="button" aria-label="Play EN:CORE background video">Play loop <span aria-hidden="true">▷</span></button>
       </div>
       <div class="legacy-content">
         <div class="legacy-library-heading"><h3>The films</h3><span class="mono">7 films</span></div>
@@ -1168,6 +1224,7 @@
       legacyVideo: "https://github.com/mxvdxn/mxvdxn.github.io/raw/refs/heads/main/video_files/SARIPLOY_LOOP.mp4",
       larasatiVideo: "https://github.com/mxvdxn/mxvdxn.github.io/raw/refs/heads/main/video_files/0906.mp4",
       worldVideo: "https://github.com/mxvdxn/mxvdxn.github.io/raw/refs/heads/main/video_files/FROM_THE_WORLD_OF_SARI_AND_PLOY.mp4",
+      instagramVideo: "https://github.com/mxvdxn/mxvdxn.github.io/raw/refs/heads/main/video_files/ASA%20-%20EXTRAS%20-%20IG.mp4",
       heroPoster: "",
       images: {
         school: "https://raw.githubusercontent.com/mxvdxn/sariploy/main/images/ASA_Classroom_Cast.jpg",
@@ -1305,7 +1362,7 @@
           episodePlayer.showModal();
           viewingFilm = true;
           video.pause();
-          syncLegacyLoop();
+          syncBackgroundLoops();
           episodePlayerFrame.replaceChildren(iframe);
         });
       });
@@ -1314,7 +1371,7 @@
       });
       episodePlayer.addEventListener('close', () => {
         viewingFilm = false;
-        syncLegacyLoop();
+        syncBackgroundLoops();
         if (heroVisible && !userPaused && !document.hidden) playVideo();
         episodePlayerFrame.replaceChildren();
         episodeTrigger?.focus({preventScroll: true});
@@ -1322,57 +1379,74 @@
       });
     }
 
-    const archiveLoops = [...document.querySelectorAll('[data-loop-asset]')].map(video => ({
+    const backgroundLoops = [...document.querySelectorAll('[data-loop-asset]')].map(video => ({
       video,
-      button: video.closest('.legacy-banner').querySelector('.legacy-loop-toggle'),
+      button: video.closest('.legacy-banner, .instagram-media').querySelector('.loop-toggle'),
       visible: false,
       userPaused: motionPreference.matches,
       failed: false
     }));
-    function updateArchiveControl(state) {
+    function updateLoopControl(state) {
       const action = state.video.paused ? 'Play' : 'Pause';
       state.button.setAttribute('aria-label', action + ' ' + state.video.dataset.loopLabel + ' background video');
       state.button.textContent = state.video.paused ? 'Play loop ▷' : 'Pause loop Ⅱ';
     }
-    function syncLegacyLoop() {
-      archiveLoops.forEach(state => {
+    function syncBackgroundLoops() {
+      backgroundLoops.forEach(state => {
         if (!state.visible || state.userPaused || viewingFilm || document.hidden || state.failed) {
           state.video.pause();
           return;
         }
         if (!state.video.getAttribute('src')) state.video.src = ASSETS[state.video.dataset.loopAsset];
-        state.video.play().catch(() => updateArchiveControl(state));
+        state.video.play().catch(() => updateLoopControl(state));
       });
     }
-    archiveLoops.forEach(state => {
+    backgroundLoops.forEach(state => {
       const {video, button} = state;
       video.muted = true;
       video.addEventListener('loadedmetadata', () => {
         if (video.videoWidth && video.videoHeight) video.style.aspectRatio = video.videoWidth + ' / ' + video.videoHeight;
       });
-      video.addEventListener('play', () => updateArchiveControl(state));
-      video.addEventListener('pause', () => updateArchiveControl(state));
-      video.addEventListener('error', () => {state.failed = true; button.hidden = true;});
-      button.addEventListener('click', () => {state.userPaused = !video.paused; syncLegacyLoop();});
-      updateArchiveControl(state);
+      video.addEventListener('play', () => updateLoopControl(state));
+      video.addEventListener('pause', () => updateLoopControl(state));
+      const instagramLink = video.closest('.instagram-art');
+      if (instagramLink) {
+        video.addEventListener('loadeddata', () => {
+          if (video.videoWidth > 0) {
+            instagramLink.classList.add('has-video');
+          } else {
+            state.failed = true;
+            button.hidden = true;
+            video.pause();
+          }
+        });
+      }
+      video.addEventListener('error', () => {
+        state.failed = true;
+        button.hidden = true;
+        instagramLink?.classList.remove('has-video');
+      });
+      button.hidden = false;
+      button.addEventListener('click', () => {state.userPaused = !video.paused; syncBackgroundLoops();});
+      updateLoopControl(state);
     });
     if ('IntersectionObserver' in window) {
-      const archiveObserver = new IntersectionObserver(entries => {
+      const backgroundObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => {
-          const state = archiveLoops.find(item => item.video === entry.target);
+          const state = backgroundLoops.find(item => item.video === entry.target);
           state.visible = entry.isIntersecting;
         });
-        syncLegacyLoop();
+        syncBackgroundLoops();
       }, {threshold:.1});
-      archiveLoops.forEach(state => archiveObserver.observe(state.video));
+      backgroundLoops.forEach(state => backgroundObserver.observe(state.video));
     } else {
-      archiveLoops.forEach(state => {state.visible = true;});
-      syncLegacyLoop();
+      backgroundLoops.forEach(state => {state.visible = true;});
+      syncBackgroundLoops();
     }
-    document.addEventListener('visibilitychange', syncLegacyLoop);
+    document.addEventListener('visibilitychange', syncBackgroundLoops);
     motionPreference.addEventListener('change', event => {
-      if (event.matches) archiveLoops.forEach(state => {state.userPaused = true;});
-      syncLegacyLoop();
+      if (event.matches) backgroundLoops.forEach(state => {state.userPaused = true;});
+      syncBackgroundLoops();
     });
 
     if ('IntersectionObserver' in window && !motionPreference.matches) {
