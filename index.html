@@ -239,6 +239,18 @@
       .legacy-loop-toggle::after{content:'▷';font-size:18px;line-height:1}
       .legacy-loop-toggle[aria-label^="Pause"]::after{content:'Ⅱ'}
     }
+    /* Earlier side stories share the archive's film treatment. */
+    .legacy-side .legacy-banner{display:grid}
+    .legacy-side .legacy-video{grid-area:1/1;align-self:center}
+    .legacy-side .legacy-intro{position:relative;inset:auto;grid-area:1/1;align-self:end}
+    .legacy-side .section-heading{max-width:24ch;font-size:clamp(36px,4.2vw,60px);line-height:1.02}
+    .legacy-library-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:18px}
+    .legacy-library-heading h3{font-size:26px;letter-spacing:-.04em;font-weight:600}
+    .legacy-library-heading span{color:var(--muted);font-size:11px;text-transform:uppercase}
+    @media(max-width:700px){
+      .legacy-side .section-heading{font-size:clamp(24px,6.5vw,40px);max-width:calc(100% - 44px)}
+      .legacy-side .legacy-intro{padding-top:28px}
+    }
   </style>
 </head>
 <body>
@@ -544,7 +556,7 @@
     </section>
     <section class="section legacy" id="legacy" aria-labelledby="legacy-title">
       <div class="legacy-banner">
-        <video class="legacy-video" id="legacy-video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <video class="legacy-video" id="legacy-video" data-loop-asset="legacyVideo" data-loop-label="Legacy" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
         <div class="legacy-intro">
           <h2 class="section-heading" id="legacy-title">Legacy Projects</h2>
           <p class="watch-guide"><strong>After School Agents</strong> began with <strong>Sari &amp; Ploy</strong>. Explore the original series across three seasons, then visit <strong>Extra Files</strong> for the introduction, early experiments, and character showcases.</p>
@@ -936,6 +948,176 @@
         </div>
       </div>
     </section>
+    <section class="section legacy legacy-side" id="larasati" aria-labelledby="larasati-title">
+      <div class="legacy-banner">
+        <video class="legacy-video" id="larasati-video" data-loop-asset="larasatiVideo" data-loop-label="LARASATI" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <div class="legacy-intro">
+          <h2 class="section-heading" id="larasati-title">Larasati</h2>
+          <p class="watch-guide">Before Sari &amp; Ploy, Laras was one of <strong>G.S.I.’s original agents</strong>—and later their mentor. These mini side stories follow her time working in secret, after she <strong>faked her death</strong> and left the duo believing she was gone.</p>
+        </div>
+        <button class="legacy-loop-toggle" type="button" aria-label="Play LARASATI background video">Play loop <span aria-hidden="true">▷</span></button>
+      </div>
+      <div class="legacy-content">
+        <div class="legacy-library-heading"><h3>The films</h3><span class="mono">7 films</span></div>
+        <ul class="episode-grid" aria-label="LARASATI films">
+          <li class="episode-card">
+            <a class="episode-cover" data-episode="z2qI9wah94M" href="https://www.youtube.com/watch?v=z2qI9wah94M" aria-label="Play Checked Out">
+              <img src="https://i.ytimg.com/vi/z2qI9wah94M/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
+            </a>
+            <div class="episode-info">
+              <h4>Checked Out</h4>
+              <details><summary class="mono">Synopsis</summary><p>Freelance investigator Laras follows a missing woman’s last phone signal to a budget hotel. One nervous employee catches her attention.</p></details>
+            </div>
+          </li>
+          <li class="episode-card">
+            <a class="episode-cover" data-episode="KCkhi-OzULU" href="https://www.youtube.com/watch?v=KCkhi-OzULU" aria-label="Play Familiar Face">
+              <img src="https://i.ytimg.com/vi/KCkhi-OzULU/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
+            </a>
+            <div class="episode-info">
+              <h4>Familiar Face</h4>
+              <details><summary class="mono">Synopsis</summary><p>When Laras recognizes the woman posing as Nisa’s sister, her investigation leads to someone from her past. Unwilling to surrender Nisa without answers, Laras goes to confront her face-to-face.</p></details>
+            </div>
+          </li>
+          <li class="episode-card">
+            <a class="episode-cover" data-episode="_9FBlCccJQ0" href="https://www.youtube.com/watch?v=_9FBlCccJQ0" aria-label="Play Dead on Paper">
+              <img src="https://i.ytimg.com/vi/_9FBlCccJQ0/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
+            </a>
+            <div class="episode-info">
+              <h4>Dead on Paper</h4>
+              <details><summary class="mono">Synopsis</summary><p>Everyone Laras left behind believes she is dead. Now Sekar needs that lie to keep Nisa alive.</p></details>
+            </div>
+          </li>
+          <li class="episode-card">
+            <a class="episode-cover" data-episode="lM-tEVVt5Gc" href="https://www.youtube.com/watch?v=lM-tEVVt5Gc" aria-label="Play They Were Waiting">
+              <img src="https://i.ytimg.com/vi/lM-tEVVt5Gc/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
+            </a>
+            <div class="episode-info">
+              <h4>They Were Waiting</h4>
+              <details><summary class="mono">Synopsis</summary><p>Nisa spots two men following her through the crowded streets of Jakarta. Instead of running, she leads them somewhere quieter.</p></details>
+            </div>
+          </li>
+          <li class="episode-card">
+            <a class="episode-cover" data-episode="uyAJW3ZXKcY" href="https://www.youtube.com/watch?v=uyAJW3ZXKcY" aria-label="Play No Time To Breath">
+              <img src="https://i.ytimg.com/vi/uyAJW3ZXKcY/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
+            </a>
+            <div class="episode-info">
+              <h4>No Time To Breath</h4>
+              <details><summary class="mono">Synopsis</summary><p>Laras and Nisa fight their way out of an ambush, only to realize the attack was never just about Nisa. As they race to disappear, a secret Laras buried long ago comes looking for her.</p></details>
+            </div>
+          </li>
+          <li class="episode-card">
+            <a class="episode-cover" data-episode="7G_gAooyMaI" href="https://www.youtube.com/watch?v=7G_gAooyMaI" aria-label="Play Tell Me">
+              <img src="https://i.ytimg.com/vi/7G_gAooyMaI/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
+            </a>
+            <div class="episode-info">
+              <h4>Tell Me</h4>
+              <details><summary class="mono">Synopsis</summary><p>Laras, the woman protecting Nisa, was supposed to be dead. Tonight Nisa asks her for answers.</p></details>
+            </div>
+          </li>
+          <li class="episode-card">
+            <a class="episode-cover" data-episode="ExCgfxjNITA" href="https://www.youtube.com/watch?v=ExCgfxjNITA" aria-label="Play SARI &amp; PLOY × LARASATI「SPECIAL EPISODE」">
+              <img src="https://i.ytimg.com/vi/ExCgfxjNITA/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
+            </a>
+            <div class="episode-info">
+              <h4>SARI &amp; PLOY × LARASATI「SPECIAL EPISODE」</h4>
+              <details><summary class="mono">Synopsis</summary><p>Everyone knows Sari and Ploy as Southeast Asia’s best agents. Few know the woman who trained them, or what she’s been hiding for the past four years.</p></details>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+    <section class="section legacy legacy-side" id="from-world-sari-ploy" aria-labelledby="from-world-sari-ploy-title">
+      <div class="legacy-banner">
+        <video class="legacy-video" id="from-world-sari-ploy-video" data-loop-asset="worldVideo" data-loop-label="EN:CORE" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <div class="legacy-intro">
+          <h2 class="section-heading" id="from-world-sari-ploy-title">EN:CORE</h2>
+          <p class="watch-guide">An early <strong>spin-off project</strong> following Sekar, Busaba, Arumi, Fai, Wulan, and Jane during their years with <strong>Tiger-9</strong>. Their stories later came together in <strong>After School Agents</strong>, with all six joining <strong>G.S.I.</strong></p>
+        </div>
+        <button class="legacy-loop-toggle" type="button" aria-label="Play EN:CORE background video">Play loop <span aria-hidden="true">▷</span></button>
+      </div>
+      <div class="legacy-content">
+        <div class="legacy-library-heading"><h3>The films</h3><span class="mono">7 films</span></div>
+        <ul class="episode-grid" aria-label="EN:CORE films">
+          <li class="episode-card">
+            <a class="episode-cover" data-episode="MXl3dWt5KO0" href="https://www.youtube.com/watch?v=MXl3dWt5KO0" aria-label="Play Empty Hands">
+              <img src="https://i.ytimg.com/vi/MXl3dWt5KO0/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
+            </a>
+            <div class="episode-info">
+              <h4>Empty Hands</h4>
+              <details><summary class="mono">Synopsis</summary><p>Every agent in the room fears Busaba’s scythe. Sekar knows the real danger begins when she puts it down.</p></details>
+            </div>
+          </li>
+          <li class="episode-card">
+            <a class="episode-cover" data-episode="LR4BvaDLfkU" href="https://www.youtube.com/watch?v=LR4BvaDLfkU" aria-label="Play Confiscated">
+              <img src="https://i.ytimg.com/vi/LR4BvaDLfkU/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
+            </a>
+            <div class="episode-info">
+              <h4>Confiscated</h4>
+              <details><summary class="mono">Synopsis</summary><p>TIGER-9 HQ hides inside an aging discount retail complex. Wulan and Jane are two of its most trusted agents, but security still wants everything on the tray.</p></details>
+            </div>
+          </li>
+          <li class="episode-card">
+            <a class="episode-cover" data-episode="UGnHPyrZ8CE" href="https://www.youtube.com/watch?v=UGnHPyrZ8CE" aria-label="Play Hell Breaks Loose">
+              <img src="https://i.ytimg.com/vi/UGnHPyrZ8CE/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
+            </a>
+            <div class="episode-info">
+              <h4>Hell Breaks Loose</h4>
+              <details><summary class="mono">Synopsis</summary><p>Sekar and Busaba from Tiger-9 enter a hellish rave in Jakarta to retrieve a contract case tied to &quot;Operation Wild Flowers&quot;. Everyone there is willing to fight for it.</p></details>
+            </div>
+          </li>
+          <li class="episode-card">
+            <a class="episode-cover" data-episode="blin29RrdpU" href="https://www.youtube.com/watch?v=blin29RrdpU" aria-label="Play Not An Interrogation">
+              <img src="https://i.ytimg.com/vi/blin29RrdpU/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
+            </a>
+            <div class="episode-info">
+              <h4>Not An Interrogation</h4>
+              <details><summary class="mono">Synopsis</summary><p>In Port Serunai, agents Arumi and Fai visit a kopitiam to ask a witness about a suspicious van. Over noodles, Fai gently helps Arumi find her own way.</p></details>
+            </div>
+          </li>
+          <li class="episode-card">
+            <a class="episode-cover" data-episode="Gnd2wFdTiUY" href="https://www.youtube.com/watch?v=Gnd2wFdTiUY" aria-label="Play Stakeout, No Glory">
+              <img src="https://i.ytimg.com/vi/Gnd2wFdTiUY/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
+            </a>
+            <div class="episode-info">
+              <h4>Stakeout, No Glory</h4>
+              <details><summary class="mono">Synopsis</summary><p>Arumi, Wulan, Fai, and Jane are assigned to watch a quiet Jakarta shophouse and make no contact. All four share one worn scooter, and the warung across the street turns the watch into snacks and waiting.</p></details>
+            </div>
+          </li>
+          <li class="episode-card">
+            <a class="episode-cover" data-episode="jGhpYk8IDgY" href="https://www.youtube.com/watch?v=jGhpYk8IDgY" aria-label="Play Before The Sun Dies">
+              <img src="https://i.ytimg.com/vi/jGhpYk8IDgY/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
+            </a>
+            <div class="episode-info">
+              <h4>Before The Sun Dies</h4>
+              <details><summary class="mono">Synopsis</summary><p>Under a blood-red sky, Busaba faces a mysterious female warrior in a ferocious duel. As Sekar watches from afar, the fight takes an unexpected turn, and the biggest surprise comes after the blades stop swinging.</p></details>
+            </div>
+          </li>
+          <li class="episode-card">
+            <a class="episode-cover" data-episode="pADO4ONzw1Q" href="https://www.youtube.com/watch?v=pADO4ONzw1Q" aria-label="Play MAWAR X LOTUS">
+              <img src="https://i.ytimg.com/vi/pADO4ONzw1Q/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
+            </a>
+            <div class="episode-info">
+              <h4>MAWAR X LOTUS</h4>
+              <details><summary class="mono">Synopsis</summary><p>Arumi, Fai, Wulan, and Jane during their years with Tiger-9, before joining G.S.I.</p></details>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
   </main>
   <dialog class="episode-player" id="episode-player" aria-labelledby="episode-player-title">
     <div class="episode-player-header">
@@ -984,6 +1166,8 @@
       heroVideo: "https://github.com/mxvdxn/mxvdxn.github.io/raw/refs/heads/main/video_files/AFTER_SCHOOL_AGENTS_LOOP.mp4",
       heroVideoFallback: "https://raw.githubusercontent.com/mxvdxn/mxvdxn.github.io/main/video_files/AFTER_SCHOOL_AGENTS_LOOP.mp4",
       legacyVideo: "https://github.com/mxvdxn/mxvdxn.github.io/raw/refs/heads/main/video_files/SARIPLOY_LOOP.mp4",
+      larasatiVideo: "https://github.com/mxvdxn/mxvdxn.github.io/raw/refs/heads/main/video_files/0906.mp4",
+      worldVideo: "https://github.com/mxvdxn/mxvdxn.github.io/raw/refs/heads/main/video_files/FROM_THE_WORLD_OF_SARI_AND_PLOY.mp4",
       heroPoster: "",
       images: {
         school: "https://raw.githubusercontent.com/mxvdxn/sariploy/main/images/ASA_Classroom_Cast.jpg",
@@ -1138,55 +1322,58 @@
       });
     }
 
-    const legacyVideo = document.getElementById('legacy-video');
-    const legacyToggle = document.getElementById('legacy-loop-toggle');
-    let legacyVisible = false;
-    let legacyUserPaused = motionPreference.matches;
-    let legacyLoadFailed = false;
-
-    function updateLegacyControl() {
-      const paused = legacyVideo.paused;
-      legacyToggle.setAttribute('aria-label', paused ? 'Play legacy background video' : 'Pause legacy background video');
-      legacyToggle.textContent = paused ? 'Play loop ▷' : 'Pause loop Ⅱ';
+    const archiveLoops = [...document.querySelectorAll('[data-loop-asset]')].map(video => ({
+      video,
+      button: video.closest('.legacy-banner').querySelector('.legacy-loop-toggle'),
+      visible: false,
+      userPaused: motionPreference.matches,
+      failed: false
+    }));
+    function updateArchiveControl(state) {
+      const action = state.video.paused ? 'Play' : 'Pause';
+      state.button.setAttribute('aria-label', action + ' ' + state.video.dataset.loopLabel + ' background video');
+      state.button.textContent = state.video.paused ? 'Play loop ▷' : 'Pause loop Ⅱ';
     }
     function syncLegacyLoop() {
-      if (!legacyVisible || legacyUserPaused || viewingFilm || document.hidden || legacyLoadFailed) {
-        legacyVideo.pause();
-        return;
-      }
-      if (!legacyVideo.getAttribute('src')) legacyVideo.src = ASSETS.legacyVideo;
-      legacyVideo.play().catch(updateLegacyControl);
+      archiveLoops.forEach(state => {
+        if (!state.visible || state.userPaused || viewingFilm || document.hidden || state.failed) {
+          state.video.pause();
+          return;
+        }
+        if (!state.video.getAttribute('src')) state.video.src = ASSETS[state.video.dataset.loopAsset];
+        state.video.play().catch(() => updateArchiveControl(state));
+      });
     }
-    legacyVideo.muted = true;
-    legacyVideo.addEventListener('loadedmetadata', () => {
-      if (legacyVideo.videoWidth && legacyVideo.videoHeight) legacyVideo.style.aspectRatio = legacyVideo.videoWidth + ' / ' + legacyVideo.videoHeight;
-    });
-    legacyVideo.addEventListener('play', updateLegacyControl);
-    legacyVideo.addEventListener('pause', updateLegacyControl);
-    legacyVideo.addEventListener('error', () => {
-      legacyLoadFailed = true;
-      legacyToggle.hidden = true;
-    });
-    legacyToggle.addEventListener('click', () => {
-      legacyUserPaused = !legacyVideo.paused;
-      syncLegacyLoop();
+    archiveLoops.forEach(state => {
+      const {video, button} = state;
+      video.muted = true;
+      video.addEventListener('loadedmetadata', () => {
+        if (video.videoWidth && video.videoHeight) video.style.aspectRatio = video.videoWidth + ' / ' + video.videoHeight;
+      });
+      video.addEventListener('play', () => updateArchiveControl(state));
+      video.addEventListener('pause', () => updateArchiveControl(state));
+      video.addEventListener('error', () => {state.failed = true; button.hidden = true;});
+      button.addEventListener('click', () => {state.userPaused = !video.paused; syncLegacyLoop();});
+      updateArchiveControl(state);
     });
     if ('IntersectionObserver' in window) {
-      const legacyObserver = new IntersectionObserver(entries => {
-        legacyVisible = entries[0].isIntersecting;
+      const archiveObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          const state = archiveLoops.find(item => item.video === entry.target);
+          state.visible = entry.isIntersecting;
+        });
         syncLegacyLoop();
       }, {threshold:.1});
-      legacyObserver.observe(legacyVideo);
+      archiveLoops.forEach(state => archiveObserver.observe(state.video));
     } else {
-      legacyVisible = true;
+      archiveLoops.forEach(state => {state.visible = true;});
       syncLegacyLoop();
     }
     document.addEventListener('visibilitychange', syncLegacyLoop);
     motionPreference.addEventListener('change', event => {
-      if (event.matches) legacyUserPaused = true;
+      if (event.matches) archiveLoops.forEach(state => {state.userPaused = true;});
       syncLegacyLoop();
     });
-    updateLegacyControl();
 
     if ('IntersectionObserver' in window && !motionPreference.matches) {
       document.documentElement.classList.add('motion');
