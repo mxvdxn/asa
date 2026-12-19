@@ -503,6 +503,15 @@
       .hero-enter{max-width:100%;gap:20px}
     }
 
+    /* Creative partnership strip (matching mxvdxn.xyz) */
+    .partnership-section{padding:32px var(--gutter) 34px;border-top:1px solid var(--line);background:#080808}
+    .partnership-inner{width:100%;max-width:1680px;margin:0 auto}
+    .partner-art{width:100%;height:clamp(240px,20vw,370px);background-image:var(--partner-art);background-size:contain;background-position:center;background-repeat:no-repeat}
+    @media(max-width:640px){
+      .partnership-section{padding:28px var(--gutter)}
+      .partner-art{height:auto;aspect-ratio:3/1}
+    }
+
     /* Respect reduced-motion everywhere */
     @media(prefers-reduced-motion:reduce){
       .motion .reveal,.motion .reveal-stagger{opacity:1;transform:none;transition:none!important}
@@ -1579,6 +1588,12 @@
             </div>
           </li>
         </ul>
+      </div>
+    </section>
+    <section class="partnership-section reveal" id="partnerships" aria-labelledby="partnership-title" data-asset-source="https://github.com/mxvdxn/mxvdxn.github.io/blob/main/image_files/creative_partnership_transparant_2.png?raw=true" style="--partner-art:url('https://github.com/mxvdxn/mxvdxn.github.io/blob/main/image_files/creative_partnership_transparant_2.png?raw=true')">
+      <div class="partnership-inner">
+        <h2 class="sr-only" id="partnership-title">Creative partnerships</h2>
+        <div class="partner-art" role="img" aria-label="Creative partnerships: Dreamina AI, Magnific, Kling AI, MiniMax Design, PixVerse and Dzine"></div>
       </div>
     </section>
   </main>
