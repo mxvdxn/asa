@@ -65,7 +65,7 @@
 .toggle-films{order:3;align-self:center;border:1px solid var(--line);background:transparent}
 .toggle-films[aria-expanded=true]{order:-1}
 .episode-cover{display:flex;align-items:flex-end;gap:.8em;aspect-ratio:16/9;padding:1vw}
-.episode-cover:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,#000d);pointer-events:none}
+.episode-cover:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 50%,#000b);pointer-events:none}
 .episode-cover .play-circle,.film-caption{position:relative;z-index:1}.film-caption{font:400 clamp(1.25rem,2.25vw,3.25rem)/1 var(--display);text-transform:uppercase;padding-bottom:.1em}
 .episode-info h4{font:700 clamp(1.35rem,1.9vw,2.8rem)/1.08 var(--type);margin:12px 0 0}
 summary{display:flex;align-items:center;gap:12px;justify-content:space-between;transition:color .25s}
@@ -114,11 +114,11 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
 .archive-report{background:var(--paper);color:var(--ink);padding:clamp(20px,3.2vw,60px);margin-bottom:22px}.archive-toolbar{gap:14px;border-bottom:2px solid;padding-bottom:1.4em}.archive-close{min-height:44px}.archive-block{margin:2em 0}.archive-block h4{font:700 1.5rem var(--type);margin-bottom:.45em}.archive-block p{max-width:73ch}.archive-end{border-top:1px solid;padding-top:1em}.archive-close:hover{color:#aa2018}
 .instagram-feature,.development-layout{grid-template-columns:1fr 1fr;align-items:center;gap:0}.instagram-feature{background:var(--red);color:var(--ink)}.instagram-copy{padding:var(--g)}.instagram-copy h2,.development h2,.legacy h2{font-size:clamp(2.6rem,5vw,7.5rem);margin-bottom:.35em;text-wrap:initial}
 .instagram-body{max-width:57ch}.instagram-media{align-self:stretch;min-height:32vw;background:var(--ink)}.instagram-art video{object-fit:contain}.instagram-art.has-video{background:var(--ink)}
-.instagram-art{display:block;position:absolute;inset:0;background:center/cover url('https://i.ytimg.com/vi/1aKfr6N4Pgc/hqdefault.jpg')}
+.instagram-art{display:block;position:absolute;inset:0;background:center/cover url('https://i.ytimg.com/vi/1aKfr6N4Pgc/maxresdefault.jpg')}
 .instagram-video-link{position:absolute;left:18px;bottom:18px;font-weight:bold;color:white;background:#111a;padding:12px}.instagram-follow{display:inline-block;background:var(--ink);color:var(--paper);padding:14px 20px;transition:background .3s,color .3s}.instagram-follow:hover{background:var(--paper);color:var(--ink)}.instagram-follow-row{font-weight:bold;font-size:clamp(1.3rem,2vw,3rem);gap:18px}
 .development-layout{gap:4%;grid-template-columns:42% 54%;border:0}.development .film-frame{aspect-ratio:16/9}.development .text-link{border-bottom:1px solid}
 .legacy{grid-template-columns:42% 54%;gap:4%;align-items:start}.legacy-banner{padding:var(--g);min-height:28vw;display:flex;align-items:flex-end;position:sticky;top:calc(var(--bar) + 12px)}
-.legacy-banner{background-position:center;background-size:cover}.legacy-video{z-index:-2;aspect-ratio:auto!important}.legacy-banner:before{content:'';position:absolute;inset:0;background:linear-gradient(#09090930,#090909e5);z-index:-1}
+.legacy-banner{background-position:center;background-size:cover}.legacy-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;pointer-events:none}.legacy-video{z-index:-2;aspect-ratio:auto!important}.legacy-banner:before{content:'';position:absolute;inset:0;background:linear-gradient(#09090930,#090909e5);z-index:-1}
 .legacy-intro{padding-top:72px}.legacy-intro p{max-width:55ch}.legacy-banner .loop-toggle{bottom:auto;top:1.2vw;right:1.2vw}
 .side-library:not([open]) .when-open,.side-library[open] .when-closed{display:none}
 .legacy-group,.legacy-library-heading{border-top:1px solid var(--line)}.legacy-group summary,.legacy-library-heading{padding:1.5em 0;justify-content:flex-start}.legacy-group summary:after,.legacy-library-heading:after{margin-left:auto}
@@ -233,6 +233,37 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
 @media(max-width:850px){.world-stories{grid-template-columns:1fr;gap:20px}.world-stories-heading h2{font-size:clamp(2rem,5.7vw,3.6rem)}.world-stories-heading p{max-width:60ch}}
 @media(max-width:680px){.world-stories{padding-block:26px}.world-stories-grid{grid-template-columns:1fr;gap:20px}.world-stories-heading h2{font-size:clamp(2rem,8vw,3.25rem)}}
 </style>
+  <script>
+    // YouTube may return a tiny placeholder instead of an HTTP error when HD is unavailable.
+    // Capture image events before the body loads, including native lazy-loaded images.
+    (() => {
+      const pattern = /^(https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]+\/)(maxresdefault|sddefault|hqdefault)\.jpg$/;
+      const levels = ['maxresdefault', 'sddefault', 'hqdefault'];
+      function handleThumbnail(event) {
+        const img = event.target;
+        if (!img || img.tagName !== 'IMG') return;
+        const match = pattern.exec(img.getAttribute('src') || '');
+        if (!match || (event.type === 'load' && img.naturalWidth > 120)) return;
+        const next = levels[levels.indexOf(match[2]) + 1];
+        if (!next) return;
+        img.dataset.thumbnailFallback = 'true';
+        img.width = next === 'sddefault' ? 640 : 480;
+        img.height = next === 'sddefault' ? 480 : 360;
+        img.src = match[1] + next + '.jpg';
+      }
+      document.addEventListener('error', handleThumbnail, true);
+      document.addEventListener('load', handleThumbnail, true);
+      // Also support future episode markup written with an older hqdefault URL.
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('img[src*="i.ytimg.com/vi/"][src$="/hqdefault.jpg"]').forEach(img => {
+          if (img.dataset.thumbnailFallback || !pattern.test(img.getAttribute('src'))) return;
+          img.width = 1280;
+          img.height = 720;
+          img.src = img.getAttribute('src').replace('/hqdefault.jpg', '/maxresdefault.jpg');
+        });
+      });
+    })();
+  </script>
 </head>
 <body>
   <a class="skip" href="#top">Skip to content</a>
@@ -285,7 +316,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
         <ul class="episode-grid" id="films">
           <li class="episode-card">
             <a class="episode-cover" data-episode="7_xM56BE0BE" href="https://www.youtube.com/watch?v=7_xM56BE0BE" aria-label="Play We (Don&#x27;t) Have Time">
-              <img src="https://i.ytimg.com/vi/7_xM56BE0BE/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/7_xM56BE0BE/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -295,7 +326,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="mdFikhh_lcQ" href="https://www.youtube.com/watch?v=mdFikhh_lcQ" aria-label="Play Moonrise: Nightfall">
-              <img src="https://i.ytimg.com/vi/mdFikhh_lcQ/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/mdFikhh_lcQ/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -305,7 +336,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="m12GlGFvb7s" href="https://www.youtube.com/watch?v=m12GlGFvb7s" aria-label="Play Moonrise: Shadow &amp; Embers">
-              <img src="https://i.ytimg.com/vi/m12GlGFvb7s/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/m12GlGFvb7s/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -315,7 +346,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="evSasMAqmRw" href="https://www.youtube.com/watch?v=evSasMAqmRw" aria-label="Play Spa Day Gone Wrong — Part 1">
-              <img src="https://i.ytimg.com/vi/evSasMAqmRw/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/evSasMAqmRw/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -325,7 +356,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="jUFjHJkALo4" href="https://www.youtube.com/watch?v=jUFjHJkALo4" aria-label="Play Spa Day Gone Wrong — Part 2">
-              <img src="https://i.ytimg.com/vi/jUFjHJkALo4/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/jUFjHJkALo4/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -335,7 +366,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="8T6VWvScero" href="https://www.youtube.com/watch?v=8T6VWvScero" aria-label="Play Spa Day Gone Wrong — Part 3">
-              <img src="https://i.ytimg.com/vi/8T6VWvScero/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/8T6VWvScero/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -345,7 +376,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="hHJZOVOeY28" href="https://www.youtube.com/watch?v=hHJZOVOeY28" aria-label="Play Fight (Like a Girl)">
-              <img src="https://i.ytimg.com/vi/hHJZOVOeY28/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/hHJZOVOeY28/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -355,7 +386,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="IiPK9c6TegM" href="https://www.youtube.com/watch?v=IiPK9c6TegM" aria-label="Play Welcome Back, Troublemakers">
-              <img src="https://i.ytimg.com/vi/IiPK9c6TegM/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/IiPK9c6TegM/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -365,7 +396,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="BH1ITV1dFlI" href="https://www.youtube.com/watch?v=BH1ITV1dFlI" aria-label="Play Quick Holiday">
-              <img src="https://i.ytimg.com/vi/BH1ITV1dFlI/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/BH1ITV1dFlI/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -375,7 +406,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="WCRBFW6NREM" href="https://www.youtube.com/watch?v=WCRBFW6NREM" aria-label="Play The Gambling Den">
-              <img src="https://i.ytimg.com/vi/WCRBFW6NREM/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/WCRBFW6NREM/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -385,7 +416,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="IEhX9x72K-M" href="https://www.youtube.com/watch?v=IEhX9x72K-M" aria-label="Play KULTIS: Unholy Ground">
-              <img src="https://i.ytimg.com/vi/IEhX9x72K-M/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/IEhX9x72K-M/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -395,7 +426,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="qG3pzJ48GjI" href="https://www.youtube.com/watch?v=qG3pzJ48GjI" aria-label="Play KULTIS: Bloodline">
-              <img src="https://i.ytimg.com/vi/qG3pzJ48GjI/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/qG3pzJ48GjI/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -405,7 +436,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="j2DDNGoWoPE" href="https://www.youtube.com/watch?v=j2DDNGoWoPE" aria-label="Play KULTIS: The Price of Power">
-              <img src="https://i.ytimg.com/vi/j2DDNGoWoPE/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/j2DDNGoWoPE/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -415,7 +446,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="ssO3PiAOEAs" href="https://www.youtube.com/watch?v=ssO3PiAOEAs" aria-label="Play A Closer Look">
-              <img src="https://i.ytimg.com/vi/ssO3PiAOEAs/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/ssO3PiAOEAs/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -425,7 +456,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="J5n4b324dFM" href="https://www.youtube.com/watch?v=J5n4b324dFM" aria-label="Play VIP Karaoke">
-              <img src="https://i.ytimg.com/vi/J5n4b324dFM/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/J5n4b324dFM/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -435,7 +466,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="ZTN-jzjh-N8" href="https://www.youtube.com/watch?v=ZTN-jzjh-N8" aria-label="Play Jaipong x Silat">
-              <img src="https://i.ytimg.com/vi/ZTN-jzjh-N8/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/ZTN-jzjh-N8/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -445,7 +476,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="Xo8ywuEwfTA" href="https://www.youtube.com/watch?v=Xo8ywuEwfTA" aria-label="Play Mind the Train">
-              <img src="https://i.ytimg.com/vi/Xo8ywuEwfTA/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/Xo8ywuEwfTA/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -455,7 +486,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="WiGLXNgRVtc" href="https://www.youtube.com/watch?v=WiGLXNgRVtc" aria-label="Play THE MONEY ROOM">
-              <img src="https://i.ytimg.com/vi/WiGLXNgRVtc/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/WiGLXNgRVtc/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -465,7 +496,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="vyJxsGEh-1k" href="https://www.youtube.com/watch?v=vyJxsGEh-1k" aria-label="Play Wash &amp; Slash">
-              <img src="https://i.ytimg.com/vi/vyJxsGEh-1k/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/vyJxsGEh-1k/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -475,7 +506,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="Fhlo8yTXDwA" href="https://www.youtube.com/watch?v=Fhlo8yTXDwA" aria-label="Play Red Light">
-              <img src="https://i.ytimg.com/vi/Fhlo8yTXDwA/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/Fhlo8yTXDwA/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -485,7 +516,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="iuY-SqIG8kk" href="https://www.youtube.com/watch?v=iuY-SqIG8kk" aria-label="Play No Brakes">
-              <img src="https://i.ytimg.com/vi/iuY-SqIG8kk/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/iuY-SqIG8kk/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -495,7 +526,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="pMKz4v2s3ac" href="https://www.youtube.com/watch?v=pMKz4v2s3ac" aria-label="Play Wrong Pickup">
-              <img src="https://i.ytimg.com/vi/pMKz4v2s3ac/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/pMKz4v2s3ac/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -505,7 +536,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="l1fulgEe-8Y" href="https://www.youtube.com/watch?v=l1fulgEe-8Y" aria-label="Play Rush Hour Assassins">
-              <img src="https://i.ytimg.com/vi/l1fulgEe-8Y/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/l1fulgEe-8Y/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -515,7 +546,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="bsM-MQWNPH0" href="https://www.youtube.com/watch?v=bsM-MQWNPH0" aria-label="Play Bangkok Heavy Metal">
-              <img src="https://i.ytimg.com/vi/bsM-MQWNPH0/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/bsM-MQWNPH0/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -525,7 +556,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="woZXJ8qleXc" href="https://www.youtube.com/watch?v=woZXJ8qleXc" aria-label="Play Do Not Disturb">
-              <img src="https://i.ytimg.com/vi/woZXJ8qleXc/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/woZXJ8qleXc/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -535,7 +566,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="QbzLMOQVt70" href="https://www.youtube.com/watch?v=QbzLMOQVt70" aria-label="Play Wet Shift">
-              <img src="https://i.ytimg.com/vi/QbzLMOQVt70/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/QbzLMOQVt70/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -545,7 +576,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="iVED93DAj8M" href="https://www.youtube.com/watch?v=iVED93DAj8M" aria-label="Play Private Audition">
-              <img src="https://i.ytimg.com/vi/iVED93DAj8M/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/iVED93DAj8M/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -555,7 +586,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="3hS7WDE2RDc" href="https://www.youtube.com/watch?v=3hS7WDE2RDc" aria-label="Play Lace &amp; Steel">
-              <img src="https://i.ytimg.com/vi/3hS7WDE2RDc/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/3hS7WDE2RDc/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -565,7 +596,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="_nbdMQxHDXk" href="https://www.youtube.com/watch?v=_nbdMQxHDXk" aria-label="Play Night Clinic">
-              <img src="https://i.ytimg.com/vi/_nbdMQxHDXk/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/_nbdMQxHDXk/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -674,21 +705,21 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
         <ul class="agent-files-list">
           <li class="agent-file">
             <a class="agent-file-link" data-episode="jIYyDIVychQ" href="https://www.youtube.com/watch?v=jIYyDIVychQ" aria-label="Play Agent Files — Sari">
-              <span class="agent-file-preview"><img src="https://i.ytimg.com/vi/jIYyDIVychQ/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span></span>
+              <span class="agent-file-preview"><img src="https://i.ytimg.com/vi/jIYyDIVychQ/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async"><span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span></span>
               <span class="agent-file-copy"><span class="agent-file-id mono">AF-SARI</span><span class="agent-file-name">Sari</span><span class="agent-file-description">Jaipong footwork. Silat at close range.</span></span>
               <span class="agent-file-action">Watch <span aria-hidden="true">↗</span></span>
             </a>
           </li>
           <li class="agent-file">
             <a class="agent-file-link" data-episode="u7b8_7pchPM" href="https://www.youtube.com/watch?v=u7b8_7pchPM" aria-label="Play Agent Files — Ploy">
-              <span class="agent-file-preview"><img src="https://i.ytimg.com/vi/u7b8_7pchPM/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span></span>
+              <span class="agent-file-preview"><img src="https://i.ytimg.com/vi/u7b8_7pchPM/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async"><span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span></span>
               <span class="agent-file-copy"><span class="agent-file-id mono">AF-PLOY</span><span class="agent-file-name">Ploy</span><span class="agent-file-description">Muay Thai. Straight to the point.</span></span>
               <span class="agent-file-action">Watch <span aria-hidden="true">↗</span></span>
             </a>
           </li>
           <li class="agent-file">
             <a class="agent-file-link" data-episode="3Ed3aHmqx34" href="https://www.youtube.com/watch?v=3Ed3aHmqx34" aria-label="Play Agent Files — Sekar">
-              <span class="agent-file-preview"><img src="https://i.ytimg.com/vi/3Ed3aHmqx34/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span></span>
+              <span class="agent-file-preview"><img src="https://i.ytimg.com/vi/3Ed3aHmqx34/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async"><span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span></span>
               <span class="agent-file-copy"><span class="agent-file-id mono">AF-SEKAR</span><span class="agent-file-name">Sekar</span><span class="agent-file-description">Eyepatch. Katana. No hesitation.</span></span>
               <span class="agent-file-action">Watch <span aria-hidden="true">↗</span></span>
             </a>
@@ -705,7 +736,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="agent-file">
             <a class="agent-file-link" data-episode="KxO8XyPqsxE" href="https://www.youtube.com/watch?v=KxO8XyPqsxE" aria-label="Play Agent Files — Som">
-              <span class="agent-file-preview"><img src="https://i.ytimg.com/vi/KxO8XyPqsxE/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span></span>
+              <span class="agent-file-preview"><img src="https://i.ytimg.com/vi/KxO8XyPqsxE/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async"><span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span></span>
               <span class="agent-file-copy"><span class="agent-file-id mono">AF-SOM</span><span class="agent-file-name">Som</span><span class="agent-file-description">Hair-thin steel threads. A playful smirk.</span></span>
               <span class="agent-file-action">Watch <span aria-hidden="true">↗</span></span>
             </a>
@@ -959,7 +990,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
       <ul class="episode-grid world-stories-grid" aria-label="Standalone films">
         <li class="episode-card">
           <a class="episode-cover" data-episode="PtHchvsbVtg" href="https://www.youtube.com/watch?v=PtHchvsbVtg" aria-label="Play DEAD MEAT AT 3 AM">
-            <img src="https://i.ytimg.com/vi/PtHchvsbVtg/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+            <img src="https://i.ytimg.com/vi/PtHchvsbVtg/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
             <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
           </a>
           <div class="episode-info">
@@ -969,7 +1000,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
         </li>
         <li class="episode-card">
           <a class="episode-cover" data-episode="WOGCJ0qR7n4" href="https://www.youtube.com/watch?v=WOGCJ0qR7n4" aria-label="Play OIL &amp; BONE">
-            <img src="https://i.ytimg.com/vi/WOGCJ0qR7n4/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+            <img src="https://i.ytimg.com/vi/WOGCJ0qR7n4/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
             <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
           </a>
           <div class="episode-info">
@@ -1032,7 +1063,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           <ul class="episode-grid" aria-label="Season 1">
               <li class="episode-card">
                 <a class="episode-cover" data-episode="davYXgXl5d0" href="https://www.youtube.com/watch?v=davYXgXl5d0" aria-label="Play The Exchange Student">
-                  <img src="https://i.ytimg.com/vi/davYXgXl5d0/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/davYXgXl5d0/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1042,7 +1073,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="nkeYjzqwX-E" href="https://www.youtube.com/watch?v=nkeYjzqwX-E" aria-label="Play The Scam Center">
-                  <img src="https://i.ytimg.com/vi/nkeYjzqwX-E/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/nkeYjzqwX-E/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1052,7 +1083,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="8jEa_NkapAM" href="https://www.youtube.com/watch?v=8jEa_NkapAM" aria-label="Play Too Many People Know">
-                  <img src="https://i.ytimg.com/vi/8jEa_NkapAM/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/8jEa_NkapAM/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1062,7 +1093,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="AVM-pYn6TFs" href="https://www.youtube.com/watch?v=AVM-pYn6TFs" aria-label="Play Mystic Arts">
-                  <img src="https://i.ytimg.com/vi/AVM-pYn6TFs/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/AVM-pYn6TFs/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1072,7 +1103,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="8ChdKh3Zy68" href="https://www.youtube.com/watch?v=8ChdKh3Zy68" aria-label="Play The Weight of a Name">
-                  <img src="https://i.ytimg.com/vi/8ChdKh3Zy68/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/8ChdKh3Zy68/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1082,7 +1113,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="GuRqJ62O-oM" href="https://www.youtube.com/watch?v=GuRqJ62O-oM" aria-label="Play The Flower of Death">
-                  <img src="https://i.ytimg.com/vi/GuRqJ62O-oM/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/GuRqJ62O-oM/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1092,7 +1123,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="PctBCmyI1_E" href="https://www.youtube.com/watch?v=PctBCmyI1_E" aria-label="Play The Confirmation">
-                  <img src="https://i.ytimg.com/vi/PctBCmyI1_E/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/PctBCmyI1_E/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1102,7 +1133,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="hHC0oTzDsu0" href="https://www.youtube.com/watch?v=hHC0oTzDsu0" aria-label="Play Something&#x27;s Coming">
-                  <img src="https://i.ytimg.com/vi/hHC0oTzDsu0/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/hHC0oTzDsu0/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1112,7 +1143,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="_WdxXbnFtWY" href="https://www.youtube.com/watch?v=_WdxXbnFtWY" aria-label="Play The Price on Their Names">
-                  <img src="https://i.ytimg.com/vi/_WdxXbnFtWY/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/_WdxXbnFtWY/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1122,7 +1153,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="sGquR2_Ez5Q" href="https://www.youtube.com/watch?v=sGquR2_Ez5Q" aria-label="Play The Woman in the Fire">
-                  <img src="https://i.ytimg.com/vi/sGquR2_Ez5Q/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/sGquR2_Ez5Q/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1132,7 +1163,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="jGSz4t8FUsQ" href="https://www.youtube.com/watch?v=jGSz4t8FUsQ" aria-label="Play The Other Agents">
-                  <img src="https://i.ytimg.com/vi/jGSz4t8FUsQ/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/jGSz4t8FUsQ/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1142,7 +1173,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="Vr3ifr3sCE0" href="https://www.youtube.com/watch?v=Vr3ifr3sCE0" aria-label="Play Wild Flowers">
-                  <img src="https://i.ytimg.com/vi/Vr3ifr3sCE0/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/Vr3ifr3sCE0/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1152,7 +1183,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="J-EZwauJhUI" href="https://www.youtube.com/watch?v=J-EZwauJhUI" aria-label="Play The Bloom">
-                  <img src="https://i.ytimg.com/vi/J-EZwauJhUI/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/J-EZwauJhUI/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1167,7 +1198,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           <ul class="episode-grid" aria-label="Season 2">
               <li class="episode-card">
                 <a class="episode-cover" data-episode="VlENiaws-nU" href="https://www.youtube.com/watch?v=VlENiaws-nU" aria-label="Play Picture Day">
-                  <img src="https://i.ytimg.com/vi/VlENiaws-nU/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/VlENiaws-nU/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1177,7 +1208,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="GlLoWoRu3ZM" href="https://www.youtube.com/watch?v=GlLoWoRu3ZM" aria-label="Play The Private Party">
-                  <img src="https://i.ytimg.com/vi/GlLoWoRu3ZM/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/GlLoWoRu3ZM/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1187,7 +1218,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="oohDO-rnDqQ" href="https://www.youtube.com/watch?v=oohDO-rnDqQ" aria-label="Play The Ambush">
-                  <img src="https://i.ytimg.com/vi/oohDO-rnDqQ/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/oohDO-rnDqQ/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1197,7 +1228,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="_8aiY1pZ-Sk" href="https://www.youtube.com/watch?v=_8aiY1pZ-Sk" aria-label="Play Katana &amp; Scythe">
-                  <img src="https://i.ytimg.com/vi/_8aiY1pZ-Sk/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/_8aiY1pZ-Sk/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1207,7 +1238,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="Nga_WcrqIRc" href="https://www.youtube.com/watch?v=Nga_WcrqIRc" aria-label="Play Aftershock">
-                  <img src="https://i.ytimg.com/vi/Nga_WcrqIRc/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/Nga_WcrqIRc/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1217,7 +1248,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="94gYnfAI1rI" href="https://www.youtube.com/watch?v=94gYnfAI1rI" aria-label="Play The Dress Code">
-                  <img src="https://i.ytimg.com/vi/94gYnfAI1rI/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/94gYnfAI1rI/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1227,7 +1258,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="gU8jIYZzUQQ" href="https://www.youtube.com/watch?v=gU8jIYZzUQQ" aria-label="Play Known Faces">
-                  <img src="https://i.ytimg.com/vi/gU8jIYZzUQQ/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/gU8jIYZzUQQ/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1237,7 +1268,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="Igi19tRNLeI" href="https://www.youtube.com/watch?v=Igi19tRNLeI" aria-label="Play For Hire">
-                  <img src="https://i.ytimg.com/vi/Igi19tRNLeI/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/Igi19tRNLeI/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1247,7 +1278,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="oc_PpSeBOKk" href="https://www.youtube.com/watch?v=oc_PpSeBOKk" aria-label="Play The Price on Their Heads">
-                  <img src="https://i.ytimg.com/vi/oc_PpSeBOKk/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/oc_PpSeBOKk/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1257,7 +1288,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="ZbH1qUOvNek" href="https://www.youtube.com/watch?v=ZbH1qUOvNek" aria-label="Play The Girl Who Survived">
-                  <img src="https://i.ytimg.com/vi/ZbH1qUOvNek/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/ZbH1qUOvNek/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1267,7 +1298,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="PoCsO9DESro" href="https://www.youtube.com/watch?v=PoCsO9DESro" aria-label="Play A Different Angle">
-                  <img src="https://i.ytimg.com/vi/PoCsO9DESro/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/PoCsO9DESro/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1277,7 +1308,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="d8mpEgDw5VI" href="https://www.youtube.com/watch?v=d8mpEgDw5VI" aria-label="Play Make It Home">
-                  <img src="https://i.ytimg.com/vi/d8mpEgDw5VI/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/d8mpEgDw5VI/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1287,7 +1318,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="AbrnyuS5MB8" href="https://www.youtube.com/watch?v=AbrnyuS5MB8" aria-label="Play The Courier">
-                  <img src="https://i.ytimg.com/vi/AbrnyuS5MB8/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/AbrnyuS5MB8/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1297,7 +1328,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="uurGE0ZX9I4" href="https://www.youtube.com/watch?v=uurGE0ZX9I4" aria-label="Play Roads to Sangra">
-                  <img src="https://i.ytimg.com/vi/uurGE0ZX9I4/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/uurGE0ZX9I4/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1307,7 +1338,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="ExCgfxjNITA" href="https://www.youtube.com/watch?v=ExCgfxjNITA" aria-label="Play SARI &amp; PLOY × LARASATI「SPECIAL EPISODE」">
-                  <img src="https://i.ytimg.com/vi/ExCgfxjNITA/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/ExCgfxjNITA/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1322,7 +1353,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           <ul class="episode-grid" aria-label="Season 3">
               <li class="episode-card">
                 <a class="episode-cover" data-episode="noErqyx85tU" href="https://www.youtube.com/watch?v=noErqyx85tU" aria-label="Play Welcome to Sangra">
-                  <img src="https://i.ytimg.com/vi/noErqyx85tU/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/noErqyx85tU/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1332,7 +1363,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="tqq0JQJyqmg" href="https://www.youtube.com/watch?v=tqq0JQJyqmg" aria-label="Play Even Gods Pay Rent">
-                  <img src="https://i.ytimg.com/vi/tqq0JQJyqmg/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/tqq0JQJyqmg/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1342,7 +1373,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="RI5HboKTz4g" href="https://www.youtube.com/watch?v=RI5HboKTz4g" aria-label="Play Four Years">
-                  <img src="https://i.ytimg.com/vi/RI5HboKTz4g/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/RI5HboKTz4g/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1352,7 +1383,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="-Ebpzvdl0bc" href="https://www.youtube.com/watch?v=-Ebpzvdl0bc" aria-label="Play What Remains">
-                  <img src="https://i.ytimg.com/vi/-Ebpzvdl0bc/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/-Ebpzvdl0bc/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1367,7 +1398,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           <ul class="episode-grid" aria-label="Extra Files">
               <li class="episode-card">
                 <a class="episode-cover" data-episode="4dRL0CdVr-M" href="https://www.youtube.com/watch?v=4dRL0CdVr-M" aria-label="Play SARI &amp; PLOY: INTRODUCTION VIDEO">
-                  <img src="https://i.ytimg.com/vi/4dRL0CdVr-M/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/4dRL0CdVr-M/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1377,7 +1408,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="ScnrfvDuR6o" href="https://www.youtube.com/watch?v=ScnrfvDuR6o" aria-label="Play SARI &amp; PLOY: PROTOCOL/ZERO">
-                  <img src="https://i.ytimg.com/vi/ScnrfvDuR6o/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/ScnrfvDuR6o/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1387,7 +1418,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="d1ZrMjiAu7I" href="https://www.youtube.com/watch?v=d1ZrMjiAu7I" aria-label="Play SEKAR &amp; BUSABA // SARI &amp; PLOY // DREAMINA SEEDANCE 2.5">
-                  <img src="https://i.ytimg.com/vi/d1ZrMjiAu7I/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/d1ZrMjiAu7I/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1397,7 +1428,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
               </li>
               <li class="episode-card">
                 <a class="episode-cover" data-episode="-IGKLyTSnwk" href="https://www.youtube.com/watch?v=-IGKLyTSnwk" aria-label="Play SARI &amp; PLOY // SEKAR &amp; BUSABA">
-                  <img src="https://i.ytimg.com/vi/-IGKLyTSnwk/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+                  <img src="https://i.ytimg.com/vi/-IGKLyTSnwk/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
                   <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
                 </a>
                 <div class="episode-info">
@@ -1424,7 +1455,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
         <ul class="episode-grid" aria-label="LARASATI films">
           <li class="episode-card">
             <a class="episode-cover" data-episode="z2qI9wah94M" href="https://www.youtube.com/watch?v=z2qI9wah94M" aria-label="Play Checked Out">
-              <img src="https://i.ytimg.com/vi/z2qI9wah94M/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/z2qI9wah94M/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -1434,7 +1465,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="KCkhi-OzULU" href="https://www.youtube.com/watch?v=KCkhi-OzULU" aria-label="Play Familiar Face">
-              <img src="https://i.ytimg.com/vi/KCkhi-OzULU/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/KCkhi-OzULU/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -1444,7 +1475,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="_9FBlCccJQ0" href="https://www.youtube.com/watch?v=_9FBlCccJQ0" aria-label="Play Dead on Paper">
-              <img src="https://i.ytimg.com/vi/_9FBlCccJQ0/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/_9FBlCccJQ0/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -1454,7 +1485,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="lM-tEVVt5Gc" href="https://www.youtube.com/watch?v=lM-tEVVt5Gc" aria-label="Play They Were Waiting">
-              <img src="https://i.ytimg.com/vi/lM-tEVVt5Gc/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/lM-tEVVt5Gc/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -1464,7 +1495,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="uyAJW3ZXKcY" href="https://www.youtube.com/watch?v=uyAJW3ZXKcY" aria-label="Play No Time To Breath">
-              <img src="https://i.ytimg.com/vi/uyAJW3ZXKcY/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/uyAJW3ZXKcY/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -1474,7 +1505,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="7G_gAooyMaI" href="https://www.youtube.com/watch?v=7G_gAooyMaI" aria-label="Play Tell Me">
-              <img src="https://i.ytimg.com/vi/7G_gAooyMaI/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/7G_gAooyMaI/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -1484,7 +1515,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="ExCgfxjNITA" href="https://www.youtube.com/watch?v=ExCgfxjNITA" aria-label="Play SARI &amp; PLOY × LARASATI「SPECIAL EPISODE」">
-              <img src="https://i.ytimg.com/vi/ExCgfxjNITA/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/ExCgfxjNITA/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -1509,7 +1540,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
         <ul class="episode-grid" aria-label="EN:CORE films">
           <li class="episode-card">
             <a class="episode-cover" data-episode="MXl3dWt5KO0" href="https://www.youtube.com/watch?v=MXl3dWt5KO0" aria-label="Play Empty Hands">
-              <img src="https://i.ytimg.com/vi/MXl3dWt5KO0/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/MXl3dWt5KO0/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -1519,7 +1550,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="LR4BvaDLfkU" href="https://www.youtube.com/watch?v=LR4BvaDLfkU" aria-label="Play Confiscated">
-              <img src="https://i.ytimg.com/vi/LR4BvaDLfkU/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/LR4BvaDLfkU/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -1529,7 +1560,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="UGnHPyrZ8CE" href="https://www.youtube.com/watch?v=UGnHPyrZ8CE" aria-label="Play Hell Breaks Loose">
-              <img src="https://i.ytimg.com/vi/UGnHPyrZ8CE/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/UGnHPyrZ8CE/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -1539,7 +1570,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="blin29RrdpU" href="https://www.youtube.com/watch?v=blin29RrdpU" aria-label="Play Not An Interrogation">
-              <img src="https://i.ytimg.com/vi/blin29RrdpU/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/blin29RrdpU/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -1549,7 +1580,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="Gnd2wFdTiUY" href="https://www.youtube.com/watch?v=Gnd2wFdTiUY" aria-label="Play Stakeout, No Glory">
-              <img src="https://i.ytimg.com/vi/Gnd2wFdTiUY/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/Gnd2wFdTiUY/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -1559,7 +1590,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="jGhpYk8IDgY" href="https://www.youtube.com/watch?v=jGhpYk8IDgY" aria-label="Play Before The Sun Dies">
-              <img src="https://i.ytimg.com/vi/jGhpYk8IDgY/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/jGhpYk8IDgY/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -1569,7 +1600,7 @@ dialog::backdrop{background:#050505d9}html:has(dialog[open]){overflow:hidden}
           </li>
           <li class="episode-card">
             <a class="episode-cover" data-episode="pADO4ONzw1Q" href="https://www.youtube.com/watch?v=pADO4ONzw1Q" aria-label="Play MAWAR X LOTUS">
-              <img src="https://i.ytimg.com/vi/pADO4ONzw1Q/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+              <img src="https://i.ytimg.com/vi/pADO4ONzw1Q/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
               <span class="play-circle" aria-hidden="true"><span class="play-triangle"></span></span>
             </a>
             <div class="episode-info">
@@ -1837,12 +1868,6 @@ addEventListener('scroll',highlight,{passive:true});highlight();
 one('.watch-nav').addEventListener('click',closeMenu);
 nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget)&&e.relatedTarget!==menuButton)closeMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('is-open'))menuButton.focus()},true);
-all('.film-poster,.hero-fallback').forEach(img=>{
- const fallback=()=>{if(img.src.includes('maxresdefault'))img.src=img.src.replace('maxresdefault','hqdefault')};
- img.addEventListener('error',fallback);
- img.addEventListener('load',()=>{if(img.naturalWidth<=120)fallback()});
- if(img.complete&&img.naturalWidth<=120)fallback();
-});
 const brandImage=one('.brand img');
 function retryBrand(){
  if(!brandImage.dataset.retried){
@@ -1854,7 +1879,14 @@ brandImage.addEventListener('error',retryBrand);
 if(brandImage.complete&&!brandImage.naturalWidth)retryBrand();
 all('.legacy-banner').forEach(banner=>{
  const id=one('[data-episode]',banner.closest('.legacy'))?.dataset.episode;
- if(id)banner.style.backgroundImage='url(https://i.ytimg.com/vi/'+id+'/hqdefault.jpg)';
+ if(!id)return;
+ const img=document.createElement('img');
+ img.className='legacy-poster';
+ img.alt='';
+ img.width=1280; img.height=720;
+ img.loading='lazy'; img.decoding='async';
+ img.src='https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg';
+ banner.prepend(img);
 });
 
     const episodePlayer = document.getElementById('episode-player');
